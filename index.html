@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>GWsky tutorial · GRAWITA</title>
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<style>
+:root {
+  --bg: #07111b; --rail: #0a1824; --panel: #0e1e2d; --card: #112436; --card2: #152b40; --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14);
+  --ink: #e9f1f7; --soft: #c3d3df; --muted: #8ea6b8; --amber: #ffc861; --amber2: #ffb020; --teal: #5fe0c8; --teal2: #1f9e8a; --blue: #7cb3ff;
+  --shadow: 0 18px 50px rgba(0,0,0,.45);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16.5px/1.62 var(--font); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(900px 520px at 78% -8%, rgba(95,224,200,.10), transparent 60%), radial-gradient(800px 600px at 10% 110%, rgba(255,200,97,.06), transparent 60%); }
+a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+b, strong { color: #fff; font-weight: 650; }
+em { font-style: normal; color: var(--amber); }
+code { font: 13.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: rgba(255,255,255,.07); padding: 1px 6px; border-radius: 6px; }
+
+/* top bar */
+header { position: sticky; top: 0; z-index: 20; height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 22px;
+  background: rgba(7,17,27,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); min-width: 250px; }
+.brand img { width: 38px; height: 38px; border-radius: 10px; background: #000; padding: 2px; box-shadow: 0 0 0 1px var(--line2); }
+.brand b { display: block; font-size: 16px; letter-spacing: .01em; line-height: 1.1; }
+.brand small { display: block; color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-top: 3px; }
+.meter { flex: 1; display: flex; align-items: center; gap: 14px; max-width: 640px; margin-left: auto; }
+.meter .bar { flex: 1; height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+.meter .bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--teal2), var(--teal)); transition: width .4s ease; }
+.meter span { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+.open { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; font-weight: 650; font-size: 15px; white-space: nowrap;
+  color: #10201c; background: linear-gradient(180deg, #7ff0da, var(--teal)); text-decoration: none; box-shadow: 0 6px 20px rgba(95,224,200,.25); }
+.open:hover { filter: brightness(1.06); }
+
+/* layout */
+.wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+nav { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow: auto; padding: 22px 14px 30px; background: var(--rail); border-right: 1px solid var(--line); }
+nav .label { margin: 4px 12px 10px; color: var(--muted); font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; }
+nav button { position: relative; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 12px; width: 100%; margin: 2px 0; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: none; color: var(--soft); font: inherit; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; transition: background .2s; }
+nav button:hover { background: rgba(255,255,255,.045); color: #fff; }
+nav button.on { background: linear-gradient(90deg, rgba(255,200,97,.13), rgba(255,200,97,.03)); color: #fff; }
+nav button.on::before { content: ""; position: absolute; left: -14px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--amber); }
+nav .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--soft);
+  background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--line2); }
+nav button.on .n { color: #1b1300; background: var(--amber); box-shadow: none; }
+nav button.done .n { color: #062019; background: var(--teal); box-shadow: none; }
+nav button.done .n::after { content: "✓"; }
+nav button.done .n span { display: none; }
+nav .t small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+nav hr { border: 0; border-top: 1px solid var(--line); margin: 14px 8px; }
+main { padding: 38px 48px 80px; max-width: 1180px; width: 100%; }
+main:focus { outline: none; }
+
+/* headings */
+.kicker { color: var(--teal); font-size: 12.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 10px; }
+h1, h2 { margin: 0; letter-spacing: -.015em; line-height: 1.12; }
+h1 { font-size: 46px; font-weight: 800; }
+h2 { font-size: 36px; font-weight: 800; }
+.lead { color: var(--soft); font-size: 19px; line-height: 1.6; margin: 14px 0 0; max-width: 860px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; color: var(--soft); background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line); }
+.chip i { font-style: normal; color: var(--amber); }
+
+/* hero */
+.hero { position: relative; padding: 34px 36px 36px; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #0f2a3d 0%, #0b1d2c 55%, #0a1622 100%); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+.hero::after { content: ""; position: absolute; right: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%; border: 1px solid rgba(95,224,200,.14); box-shadow: 0 0 0 70px rgba(95,224,200,.03), 0 0 0 150px rgba(95,224,200,.02); }
+.hero .row { position: relative; display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; font: inherit; font-weight: 650; font-size: 15.5px; cursor: pointer; text-decoration: none;
+  color: var(--ink); background: rgba(255,255,255,.06); border: 0; box-shadow: inset 0 0 0 1px var(--line2); }
+.btn:hover { background: rgba(255,255,255,.1); }
+.btn.go { color: #1b1300; background: linear-gradient(180deg, #ffd88a, var(--amber)); box-shadow: 0 8px 22px rgba(255,200,97,.22); }
+.btn.go:hover { filter: brightness(1.05); }
+.btn:disabled { opacity: .35; cursor: default; }
+
+/* video */
+.player { margin: 28px 0 8px; border-radius: 18px; overflow: hidden; background: #000; box-shadow: var(--shadow), 0 0 0 1px var(--line2); }
+.player video { display: block; width: 100%; aspect-ratio: 16 / 10; background: #050b12; }
+.vnote { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; margin: 10px 2px 0; }
+
+/* sections */
+.section { margin-top: 44px; }
+.section > h3 { margin: 0 0 16px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.tile { position: relative; padding: 18px 18px 16px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; text-align: left; color: var(--ink); font: inherit; border: 0; transition: transform .2s, background .2s; }
+.tile:hover { transform: translateY(-2px); background: var(--card2); }
+.tile .no { font-size: 13px; font-weight: 800; color: var(--amber); letter-spacing: .1em; }
+.tile b { display: block; font-size: 17px; margin: 6px 0 6px; line-height: 1.3; }
+.tile span { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.tile small { position: absolute; right: 16px; top: 17px; color: var(--muted); font-size: 12.5px; }
+.tile.done::after { content: "✓ done"; position: absolute; right: 16px; bottom: 14px; color: var(--teal); font-size: 12.5px; font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.box { padding: 20px 22px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.box h4 { margin: 0 0 10px; font-size: 16px; }
+.box ul { margin: 0; padding-left: 20px; color: var(--soft); }
+.box li { margin: 5px 0; }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.how div { padding: 18px 20px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); font-size: 15px; }
+.how div b { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 16px; }
+.how div b i { font-style: normal; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(95,224,200,.14); color: var(--teal); font-size: 14px; }
+
+/* concept */
+.concept { display: grid; grid-template-columns: 46px 1fr; gap: 16px; margin: 30px 0 0; padding: 20px 22px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(124,179,255,.10), rgba(124,179,255,.03)); box-shadow: inset 0 0 0 1px rgba(124,179,255,.22); }
+.concept .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: rgba(124,179,255,.16); color: var(--blue); font-size: 22px; font-weight: 800; }
+.concept h4 { margin: 2px 0 6px; font-size: 17px; }
+.concept p { margin: 0 0 8px; color: var(--soft); }
+.concept p:last-child { margin-bottom: 0; }
+.concept svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 12px 0 4px; }
+
+/* steps */
+.steps { position: relative; margin-top: 40px; }
+.steps::before { content: ""; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 2px; background: linear-gradient(var(--line2), transparent); }
+.step { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 20px; margin-bottom: 26px; }
+.step .dot { position: relative; z-index: 1; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #1b1300; background: var(--amber); box-shadow: 0 0 0 6px var(--bg); }
+.step .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; padding: 18px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.step figure { margin: 0; }
+.step figure button { display: flex; justify-content: center; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.35), 0 0 0 1px var(--line2); }
+.step figure img { display: block; max-width: 100%; max-height: 600px; width: auto; height: auto; }
+.step figcaption { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+.step h4 { margin: 2px 0 12px; font-size: 19px; line-height: 1.3; }
+.step .k { margin: 14px 0 6px; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.step ol { margin: 0; padding: 0; list-style: none; counter-reset: d; }
+.step ol li { position: relative; padding-left: 30px; margin: 7px 0; color: var(--soft); counter-increment: d; }
+.step ol li::before { content: counter(d); position: absolute; left: 0; top: 2px; width: 21px; height: 21px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--amber); background: rgba(255,200,97,.12); }
+.see { padding: 11px 14px; border-radius: 12px; color: var(--soft); background: rgba(95,224,200,.08); box-shadow: inset 3px 0 0 var(--teal); }
+.note { margin-top: 12px; padding: 10px 14px; border-radius: 12px; color: var(--soft); font-size: 15px; background: rgba(255,200,97,.07); box-shadow: inset 3px 0 0 var(--amber); }
+
+/* chapter footer */
+.foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 14px; margin-top: 40px; }
+.pn { display: block; padding: 14px 18px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; cursor: pointer; font: inherit; border: 0; }
+.pn:hover { background: var(--card2); }
+.pn small { display: block; color: var(--muted); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; }
+.pn b { display: block; margin-top: 4px; font-size: 16px; }
+.pn.next { text-align: right; }
+.pn.next.main { background: linear-gradient(135deg, rgba(255,200,97,.18), rgba(255,200,97,.06)); box-shadow: inset 0 0 0 1px rgba(255,200,97,.35); }
+.pn[hidden] { visibility: hidden; display: block; }
+label.done { align-self: center; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; cursor: pointer; color: var(--soft); background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+label.done input { width: 18px; height: 18px; accent-color: var(--teal); }
+.keys { color: var(--muted); font-size: 13px; margin-top: 18px; text-align: center; }
+.credits { margin: 34px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; text-align: center; }
+.credits b { color: var(--soft); font-weight: 600; }
+.keys kbd { font: 12px ui-monospace, Menlo, monospace; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.08); box-shadow: inset 0 -1px 0 rgba(255,255,255,.12); }
+
+/* reference */
+table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+td, th { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; background: rgba(255,255,255,.03); }
+td:first-child { color: #fff; font-weight: 600; width: 38%; }
+td { color: var(--soft); }
+
+/* zoom */
+#zoom { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 28px; background: rgba(3,8,14,.92); cursor: zoom-out; }
+#zoom.on { display: flex; }
+#zoom img { max-width: 100%; max-height: calc(100% - 50px); border-radius: 10px; background: #fff; box-shadow: var(--shadow); }
+#zoom p { margin: 0; color: var(--soft); font-size: 15px; }
+
+@media (max-width: 1100px) { .step .body { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; } nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 26px 18px 60px; } h1 { font-size: 34px; } h2 { font-size: 28px; } .two, .how { grid-template-columns: 1fr; } .brand { min-width: 0; } .meter { display: none; }
+  .foot { grid-template-columns: 1fr; } .steps::before { display: none; } .step { grid-template-columns: 1fr; } .step .dot { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#welcome"><img src="assets/grawita.svg" alt=""><span><b>GWsky tutorial</b><small>GRAWITA</small></span></a>
+  <div class="meter"><div class="bar" aria-hidden="true"><i id="progress"></i></div><span id="count"></span></div>
+  <a class="open" id="open" target="_blank" rel="noopener noreferrer">Open GWsky ↗</a>
+</header>
+<div class="wrap">
+  <nav id="nav" aria-label="Chapters"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="zoom" role="dialog" aria-label="Enlarged image"><img alt=""><p></p></div>
+<script id="data" type="application/json">{"site": "https://giuseppe-greco-astro.github.io/gwsky/", "credits": "Developed and maintained by Giuseppe Greco, G. Stratta, P. D'Avanzo, A. Rossi, A. Melandri and the GRAWITA Collaboration.", "welcome": {"kicker": "GRAWITA · a first tour", "title": "Plan the follow-up of a gravitational-wave event, in your browser", "lead": "GWsky loads the sky map of an event from GraceDB, compares its credible regions with survey footprints and with the error region of a GRB, plans telescope pointings automatically or by hand, finds the galaxies inside the credible volume and tells you whether a transient is inside or outside, in 2D and in 3D. Nothing to install.", "need": ["A recent browser: Chrome, Firefox or Safari.", "An internet connection, for GraceDB, VizieR and the sky images.", "About 30 minutes, with GWsky open in another tab (button <b>Open GWsky ↗<\/b> at the top right)."], "events": ["<b>MS261201u<\/b>: a mock event of the LVK Mock Data Challenge. Good to start; it has no public alert.", "<b>S250818k<\/b>: a public superevent, with its public alert and four sky maps. Used for the rest of the tour.", "The GRB circle, the IPN annulus and the three candidates are <b>examples made up for this tutorial<\/b>."], "how": [["Watch", "Each chapter opens with a short silent video, with captions and the mouse shown."], ["Do", "Repeat the steps on the real page: every step says what to press and what you should see."], ["Check", "Tick “I did this chapter”. The tutorial remembers it in this browser."]]}, "chapters": [{"id": "page", "title": "The page at a glance", "video": "01_the_page", "short": "The three panes, and a sky you can turn and zoom with the mouse.", "goal": "Find your way around the three panes, and move on the sky as you would in Aladin.", "steps": [{"img": "01_panes", "title": "Three panes, side by side", "do": ["Open GWsky with the button at the top right of this tutorial."], "see": "<b>1<\/b> on the left the GW sky map box and the layers; <b>2<\/b> in the centre the sky (Aladin Lite); <b>3<\/b> on the right coverage, tiling and transients. The edges between the panes can be dragged to widen them."}, {"img": "02_viewer_buttons", "title": "Turn and zoom the sky", "do": ["Drag the sky with the mouse to turn it.", "Turn the mouse wheel to zoom in and out.", "Press <b>All sky<\/b> for the whole sphere."], "see": "<b>All sky<\/b> shows the whole sphere; <b>Center GW<\/b> goes back to the event once a map is loaded.", "note": "After a few drags North may no longer point up: Aladin Lite turns the sphere freely. It changes the view only, never a calculation."}, {"img": "03_topbar", "title": "The bar at the top", "do": ["Click <b>Coverage<\/b>, <b>Galaxies<\/b> or <b>Transients<\/b> in the top bar."], "see": "The page jumps to that part. The right end of the bar names the sky map that is loaded."}]}, {"id": "load", "title": "Load an event from GraceDB", "video": "02_load_an_event", "event": "MS261201u, then S250818k", "short": "Type MS261201u, then the public S250818k: maps, menu, classification.", "goal": "Load a sky map by writing the name of a superevent, and read what the page tells you about it.", "concept": {"icon": "S", "title": "Mock events and public events", "text": ["Names starting with <b>MS<\/b> are mock superevents of the LVK Mock Data Challenge: their sky maps are on GraceDB, but no public alert is issued for them. Names starting with <b>S<\/b> are real superevents: for them the page also reads the public alert, with the source classification."]}, "steps": [{"img": "04_skymap_box", "title": "The “GW sky map” box", "do": ["In the box <b>GW sky map<\/b> (left pane), click the field <b>From GraceDB<\/b>."], "see": "You can write a superevent, paste the link of a map, or choose a file with <b>Choose file…<\/b> (or drop it on the box)."}, {"img": "05_ms_loaded", "title": "Type MS261201u", "do": ["Type <code>MS261201u<\/code> and press <b>Load from GraceDB<\/b>.", "Press <b>Center GW<\/b> above the sky."], "see": "In a few seconds: <i>MS261201u_bayestar.multiorder.fits,1 loaded: 19,200 cells, 90% region 1,048.91 deg²<\/i>. BAYESTAR, detectors H1, L1, distance 144 ± 40 Mpc. The 90, 50 and 10 % regions are drawn on the sky."}, {"img": "06_ms_no_alert", "title": "The message under the panes", "do": ["Scroll down to <b>GW Superevent<\/b>."], "see": "<i>Source classification and properties are not shown: no public alert of MS261201u could be read from GraceDB.<\/i>", "note": "This is expected for a mock event: the map is complete and everything else works."}, {"img": "07_s250818k", "title": "A public superevent: S250818k", "do": ["Write <code>S250818k<\/code> in the same field and press <b>Load from GraceDB<\/b>.", "Open the menu <b>Sky maps of this superevent<\/b>."], "see": "The newest map is loaded: <i>Bilby.offline0 · v0<\/i>, 949.01 deg² at 90 %, H1, L1, V1, 237 ± 62 Mpc. The menu lists the four maps (Bilby and three BAYESTAR versions): choose one and press <b>Load from GraceDB<\/b> again."}, {"img": "08_classification", "title": "Classification and properties", "do": ["Scroll down to <b>GW Superevent — S250818k<\/b>."], "see": "From the public UPDATE alert: BNS 29 %, Terrestrial 71 %; HasNS 80 %, HasRemnant 80 %, HasMassGap 7 %; pipeline, FAR and time."}]}, {"id": "regions", "title": "Credible regions and survey footprints", "video": "03_regions_and_surveys", "event": "S250818k", "short": "GW regions as layers, any level you like, and the overlap with KiDS and VST ATLAS.", "goal": "Work with the credible regions as layers, make one at any level, and see how much of them a survey covers.", "steps": [{"img": "09_gw_layers", "title": "The GW regions are layers", "do": ["Untick and tick <b>GW · 50%<\/b>.", "Change a colour or move an opacity slider."], "see": "GW · 90 % 949.01 deg², GW · 50 % 275.52 deg², GW · 10 % 31.66 deg². Each can be hidden, recoloured, saved or sent to Aladin Desktop."}, {"img": "10_custom_level", "title": "A region at any level", "do": ["Drag the <b>Credible level<\/b> slider to 75 %.", "Press <b>Create region<\/b>."], "see": "<b>GW · 75%<\/b> appears in the list: 571.78 deg² in 4 zones. You can use it everywhere, like the others."}, {"img": "11_surveys", "title": "Survey footprints", "do": ["Look at the layers <b>KiDS<\/b> and <b>VST ATLAS<\/b>.", "On the sky, zoom out and look at the southern zone."], "see": "The footprints are drawn with the GW regions. The southern zone of S250818k crosses <b>ATLAS-S<\/b>."}, {"img": "12_survey_overlap", "title": "How much of the region a survey covers", "do": ["In the right pane, find <b>Survey overlap and GW probability<\/b>."], "see": "ATLAS-S: 142.18 deg² inside the 90 % region, 10.46 % of the GW probability there. KiDS-S 15.85 deg², KiDS-N 3.53 deg²."}]}, {"id": "grb", "title": "GRB error regions as MOCs", "video": "04_grb_error_regions", "event": "S250818k + an example GRB", "short": "Draw a GRB error circle and an IPN annulus; their intersection is the error box.", "goal": "Draw the error region of a gamma-ray burst as MOCs, and send it to Coverage.", "concept": {"icon": "γ", "title": "GRB error regions", "text": ["A <b>circle<\/b> is, for example, the error circle of a GRB from Fermi-GBM (several degrees). A <b>ring<\/b> (annulus) is, for example, the IPN annulus: the InterPlanetary Network times the burst on two spacecraft, and the delay puts the source on a ring of the sky. Where the annulus crosses the circle is the <b>error box<\/b>.", "GWsky draws each shape as a <b>MOC<\/b>, a region made of HEALPix cells, so that it can be intersected with the GW map. In this tutorial the GRB is an example, made up and placed across S250818k."]}, "steps": [{"img": "13_grb_regions", "title": "A circle and a ring", "do": ["In <b>Draw MOC regions<\/b> choose <b>Circle<\/b>: RA 245.757, Dec 35.847, radius 6, name <code>GRB circle (example)<\/code>, then <b>Draw region<\/b>.", "Choose <b>Ring<\/b>: RA 295.270, Dec 61.742, inner radius 39.5, outer radius 40.5, name <code>IPN annulus (example)<\/code>, then <b>Draw region<\/b>."], "see": "Two rows in the list: the circle 113.39 deg², the annulus 236.19 deg². On the sky both cross the northern zone of S250818k.", "note": "The colour swatch of each row changes its colour: here the circle was made cyan."}, {"img": "14_error_box", "title": "The error box: Send intersection", "do": ["Tick the first box of both rows.", "Press <b>Send intersection<\/b>."], "see": "A third row, <b>Intersection 1<\/b>: 12.25 deg², already <i>In Coverage<\/i>. On the sky (blue here) the strip of the annulus inside the circle."}, {"img": "15_box_in_coverage", "title": "The error box in Coverage", "do": ["In the right pane, look at <b>Survey overlap and GW probability<\/b>."], "see": "A new row, <b>Intersection 1<\/b>: 5.53 deg² inside the GW 90 % region, 0.99 % of the GW probability."}]}, {"id": "tiling", "title": "Tiling an intersection", "video": "05_tiling_an_intersection", "event": "S250818k ∩ GRB error box", "short": "GW Tiling over GW 90 % ∩ error box, then the same fields placed by hand.", "goal": "Cover the intersection of the GW region and the error box with telescope fields: automatically, then by hand.", "concept": {"icon": "▦", "title": "Automatic or by hand", "text": ["<b>GW Tiling<\/b> places contiguous fields over the zones of the credible region, optionally intersected with up to three MOCs. <b>Manual pointing<\/b> lets you place each field yourself; <b>Best next<\/b> proposes the neighbour that adds most GW probability. Both build the same observation sequence, which you can save or turn into a MOC."]}, "steps": [{"img": "16_fov", "title": "Your telescope", "do": ["In <b>Telescope & Field of View<\/b> set Width 1 and Height 1 (Rectangle)."], "see": "A 1° × 1° field, as VST/OmegaCAM. Every new field uses it."}, {"img": "17_intersection_target", "title": "Tick the error box in GW Tiling", "do": ["In <b>GW Tiling<\/b>, under <b>MOC intersection<\/b>, tick <b>Intersection 1<\/b>.", "Tick <b>Keep it on the sky<\/b>."], "see": "The white outline on the sky is what will be covered: GW 90 % ∩ error box, 5.53 deg², 0.990 % of the GW probability."}, {"img": "18_auto_tiling", "title": "Generate coverage", "do": ["Press <b>Generate coverage<\/b>."], "see": "10 contiguous fields, numbered in observing order. They cover 0.978 % of the 0.990 % in the intersection."}, {"img": "19_sequence", "title": "The observation sequence", "do": ["Click a row of <b>Observation sequence<\/b>."], "see": "For each field P(FoV), P(new) and P(cum). The clicked field is highlighted and centred on the sky."}, {"img": "20_preview", "title": "Now by hand: the first field", "do": ["Press <b>Clear all FoVs<\/b>.", "Drag the sky so that the error box is in the centre.", "Press <b>Use Aladin center<\/b>, then <b>Preview FoV<\/b>, then <b>✓ Accept FoV<\/b>."], "see": "The preview shows the field and its numbers: P(FoV) 0.353 %."}, {"img": "20b_best_next", "title": "Best next proposes, you decide", "do": ["Press <b>★ Best next<\/b>."], "see": "It proposes SW (dashed), the neighbour with most GW probability, but off the white outline of the error box. Do not accept it."}, {"img": "21_manual_plan", "title": "Along the box with the compass", "do": ["Press <b>SE<\/b> in the compass, then <b>✓ Accept FoV<\/b>. Repeat once."], "see": "Three fields along the white outline of the error box: P(cum) 0.527 %. The last one adds little (0.024 %): the box leaves the GW region there."}, {"img": "22_plan_export", "title": "Save the plan", "do": ["Press <b>Create MOC from accepted FoVs<\/b>.", "Use <b>Export CSV<\/b>, <b>Export JSON<\/b> or <b>Export MOC FITS<\/b>."], "see": "<i>MOC produced · 3 FoV · 2.852 deg²<\/i>. <b>SAMP<\/b> sends it to Aladin Desktop."}]}, {"id": "galaxies", "title": "Galaxies: the query and the luminosity function", "video": "06_galaxies", "event": "S250818k", "short": "Query GLADE+ at VizieR, then read and click the completeness curve.", "goal": "Find the GLADE+ galaxies inside the 3D credible volume, check how complete the catalogue is, and select galaxies on the curve.", "concept": {"icon": "φ", "title": "The luminosity function", "text": ["A <b>Schechter luminosity function<\/b> tells how many galaxies of each absolute magnitude there are per unit volume. Multiplied by the credible volume of the event, it gives the galaxies one expects in each magnitude bin.", "The completeness curve compares them with the galaxies found: where the dots fall below the lines, the catalogue misses galaxies. The <b>completeness<\/b> is the fraction of the expected B luminosity that is in the catalogue."]}, "steps": [{"img": "23_galaxy_query", "title": "Choose the volume", "do": ["In <b>GLADE+ galaxies · V90<\/b> keep <b>Volume level<\/b> at 90 %.", "Optionally, set an absolute B magnitude limit."], "see": "The note under the buttons says what is sent: only the sky rectangles and the distance limit of the volume."}, {"img": "24_galaxy_result", "title": "Query GLADE+ at VizieR", "do": ["Press <b>Query GLADE+ at VizieR<\/b> and wait (about 30 seconds)."], "see": "<i>41,573 galaxies inside the 90% volume, of 170,708 candidates · sky footprint 1,581.6 deg² · up to 417.1 Mpc · 46 requests<\/i>."}, {"img": "25_galaxy_detail", "title": "Click a galaxy", "do": ["Click the first row of the table."], "see": "The sky goes to the galaxy and its full catalogue row opens under the sky."}, {"img": "26_completeness", "title": "Completeness curve", "do": ["Press <b>Completeness curve<\/b> (under the galaxy buttons)."], "see": "Dots: galaxies per bin of absolute B magnitude, with their √N bars. Lines: the Schechter expectation (GLADEnet fit, and Gehrels et al. 2016)."}, {"img": "27_completeness_numbers", "title": "The numbers", "do": ["Read the column on the right of the chart."], "see": "Volume 4,035,083 Mpc³; completeness 76.0 % of the expected B luminosity; 72 bins of 0.170 mag."}, {"img": "28_completeness_selection", "title": "Click and drag on the curve", "do": ["Click one bin: only its galaxies are listed.", "Then press on a bin and drag across its neighbours.", "Press <b>Clear selection<\/b> to bring all of them back."], "see": "One bin: 2,575 galaxies (M<sub>B<\/sub> −19.23 to −19.06). A drag: <i>5,879 galaxies with M_B from −21.61 to −20.25 (8 bins)<\/i>. The table and the sky show only those."}, {"img": "29_bmag_limit", "title": "Bright galaxies in a field", "do": ["Click a field in the observation sequence.", "Type 17.5 in <b>Apparent B magnitude ≤<\/b>."], "see": "<i>Selected FoV: 87 galaxies inside … Bmag ≤ 17.5: 20 (drawn in orange on the sky)<\/i>; for all 3 fields: 52."}]}, {"id": "transients", "title": "Transients: inside or outside, in 2D and 3D", "video": "07_transients", "event": "S250818k + three example candidates", "short": "Position against the region (2D), distance against the GW distance (3D).", "goal": "Tell whether a candidate is inside the credible region, and whether its distance agrees with the GW distance in its direction.", "concept": {"icon": "3D", "title": "Inside in 2D, inside in 3D", "text": ["<b>2D<\/b>: is the position inside the GW 90 % region (or any MOC you choose)? <b>3D<\/b>: the sky map also gives, for each direction, a distribution of the luminosity distance. A candidate whose distance falls outside the 90 % interval of its direction is unlikely, even if its position is inside.", "<svg viewBox=\"0 0 740 250\" role=\"img\" aria-label=\"Diagram: inside or outside in 2D on the sky, and in 3D along the direction of each candidate\" font-family=\"-apple-system, Helvetica Neue, Arial, sans-serif\"><text x=\"10\" y=\"20\" fill=\"#8ea6b8\" font-size=\"11.5\" letter-spacing=\"2\">2D · ON THE SKY<\/text><g transform=\"rotate(-22 170 135)\"><ellipse cx=\"170\" cy=\"135\" rx=\"140\" ry=\"50\" fill=\"rgba(255,176,32,.22)\" stroke=\"#ffb020\" stroke-width=\"2\"/><ellipse cx=\"170\" cy=\"135\" rx=\"70\" ry=\"24\" fill=\"rgba(255,122,92,.30)\"/><\/g><text x=\"30\" y=\"80\" fill=\"#ffc861\" font-size=\"12.5\" font-weight=\"700\">GW 90 %<\/text><circle cx=\"165\" cy=\"140\" r=\"6\" fill=\"#5fe0c8\" stroke=\"#fff\"/><text x=\"176\" y=\"137\" fill=\"#fff\" font-size=\"12.5\">Cand_A<\/text><circle cx=\"262\" cy=\"100\" r=\"6\" fill=\"#ff8a7a\" stroke=\"#fff\"/><text x=\"273\" y=\"97\" fill=\"#fff\" font-size=\"12.5\">Cand_B<\/text><circle cx=\"196\" cy=\"214\" r=\"6\" fill=\"#8ea6b8\" stroke=\"#fff\"/><text x=\"207\" y=\"218\" fill=\"#fff\" font-size=\"12.5\">Cand_C · outside in 2D<\/text><line x1=\"350\" y1=\"18\" x2=\"350\" y2=\"236\" stroke=\"rgba(255,255,255,.1)\"/><text x=\"400\" y=\"20\" fill=\"#8ea6b8\" font-size=\"11.5\" letter-spacing=\"2\">3D · ALONG EACH DIRECTION<\/text><polygon points=\"486.4,104 486.4,91.6 488.2,90.5 490.1,89.3 491.9,88.1 493.8,86.8 495.6,85.4 497.4,84.0 499.3,82.6 501.1,81.1 503.0,79.6 504.8,78.1 506.6,76.6 508.5,75.1 510.3,73.5 512.2,72.0 514.0,70.6 515.8,69.1 517.7,67.7 519.5,66.4 521.4,65.1 523.2,63.9 525.0,62.8 526.9,61.8 528.7,60.9 530.6,60.1 532.4,59.4 534.2,58.9 536.1,58.5 537.9,58.2 539.8,58.0 541.6,58.0 543.4,58.1 545.3,58.4 547.1,58.8 549.0,59.3 550.8,60.0 552.6,60.8 554.5,61.7 556.3,62.7 558.2,63.8 560.0,64.9 561.8,66.2 563.7,67.5 565.5,68.9 567.4,70.4 569.2,71.8 571.0,73.4 572.9,74.9 574.7,76.4 576.6,77.9 578.4,79.4 580.2,80.9 582.1,82.4 583.9,83.9 585.8,85.3 587.6,86.6 589.4,87.9 591.3,89.2 593.1,90.4 595.0,91.5 596.8,92.6 596.8,104\" fill=\"rgba(255,193,120,.22)\"/><polyline points=\"400.0,104.0 405.3,104.0 410.7,104.0 416.0,104.0 421.3,103.9 426.7,103.9 432.0,103.8 437.3,103.6 442.7,103.4 448.0,103.0 453.3,102.5 458.7,101.7 464.0,100.6 469.3,99.2 474.7,97.4 480.0,95.1 485.3,92.3 490.7,88.9 496.0,85.1 501.3,81.0 506.7,76.6 512.0,72.2 517.3,68.0 522.7,64.2 528.0,61.2 533.3,59.1 538.7,58.1 544.0,58.2 549.3,59.5 554.7,61.8 560.0,64.9 565.3,68.8 570.7,73.0 576.0,77.5 581.3,81.8 586.7,85.9 592.0,89.6 597.3,92.9 602.7,95.6 608.0,97.8 613.3,99.6 618.7,100.9 624.0,101.9 629.3,102.6 634.7,103.1 640.0,103.4 645.3,103.6 650.7,103.8 656.0,103.9 661.3,103.9 666.7,104.0 672.0,104.0 677.3,104.0 682.7,104.0 688.0,104.0 693.3,104.0 698.7,104.0 704.0,104.0 709.3,104.0 714.7,104.0 720.0,104.0\" fill=\"none\" stroke=\"#ffc178\" stroke-width=\"2.4\"/><line x1=\"400\" y1=\"104\" x2=\"724\" y2=\"104\" stroke=\"#5d7487\"/><line x1=\"541.3\" y1=\"48\" x2=\"541.3\" y2=\"104\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><circle cx=\"541.3\" cy=\"48\" r=\"4.5\" fill=\"#5fe0c8\" stroke=\"#fff\"/><text x=\"400\" y=\"42\" fill=\"#e9f1f7\" font-size=\"12.5\" font-weight=\"600\">Cand_A · 265 Mpc<\/text><text x=\"724\" y=\"42\" fill=\"#5fe0c8\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"end\">inside in 3D<\/text><text x=\"540.8\" y=\"118\" fill=\"#c3d3df\" font-size=\"11\" text-anchor=\"middle\">90 %: 162–369 Mpc<\/text><polygon points=\"477.9,196 477.9,183.1 479.4,182.0 480.9,180.8 482.4,179.5 483.9,178.2 485.5,176.8 487.0,175.4 488.5,174.0 490.0,172.5 491.5,171.0 493.1,169.5 494.6,167.9 496.1,166.4 497.6,164.9 499.1,163.4 500.7,161.9 502.2,160.5 503.7,159.1 505.2,157.8 506.7,156.6 508.3,155.4 509.8,154.3 511.3,153.4 512.8,152.5 514.3,151.8 515.9,151.2 517.4,150.7 518.9,150.3 520.4,150.1 521.9,150.0 523.5,150.1 525.0,150.2 526.5,150.6 528.0,151.0 529.5,151.6 531.1,152.3 532.6,153.2 534.1,154.1 535.6,155.1 537.1,156.3 538.7,157.5 540.2,158.8 541.7,160.1 543.2,161.6 544.7,163.0 546.3,164.5 547.8,166.0 549.3,167.5 550.8,169.1 552.3,170.6 553.9,172.1 555.4,173.6 556.9,175.1 558.4,176.5 559.9,177.9 561.5,179.2 563.0,180.5 564.5,181.7 566.0,182.9 567.5,184.0 569.1,185.0 569.1,196\" fill=\"rgba(255,193,120,.22)\"/><polyline points=\"400.0,196.0 405.3,196.0 410.7,196.0 416.0,196.0 421.3,195.9 426.7,195.9 432.0,195.8 437.3,195.6 442.7,195.2 448.0,194.7 453.3,193.9 458.7,192.7 464.0,190.9 469.3,188.5 474.7,185.4 480.0,181.5 485.3,176.9 490.7,171.8 496.0,166.5 501.3,161.3 506.7,156.6 512.0,153.0 517.3,150.7 522.7,150.0 528.0,151.0 533.3,153.6 538.7,157.5 544.0,162.3 549.3,167.6 554.7,172.9 560.0,177.9 565.3,182.3 570.7,186.1 576.0,189.0 581.3,191.3 586.7,192.9 592.0,194.1 597.3,194.8 602.7,195.3 608.0,195.6 613.3,195.8 618.7,195.9 624.0,195.9 629.3,196.0 634.7,196.0 640.0,196.0 645.3,196.0 650.7,196.0 656.0,196.0 661.3,196.0 666.7,196.0 672.0,196.0 677.3,196.0 682.7,196.0 688.0,196.0 693.3,196.0 698.7,196.0 704.0,196.0 709.3,196.0 714.7,196.0 720.0,196.0\" fill=\"none\" stroke=\"#ffc178\" stroke-width=\"2.4\"/><line x1=\"400\" y1=\"196\" x2=\"724\" y2=\"196\" stroke=\"#5d7487\"/><line x1=\"688.0\" y1=\"140\" x2=\"688.0\" y2=\"196\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><circle cx=\"688.0\" cy=\"140\" r=\"4.5\" fill=\"#ff8a7a\" stroke=\"#fff\"/><text x=\"400\" y=\"134\" fill=\"#e9f1f7\" font-size=\"12.5\" font-weight=\"600\">Cand_B · 540 Mpc<\/text><text x=\"724\" y=\"134\" fill=\"#ff8a7a\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"end\">outside in 3D<\/text><text x=\"522.1\" y=\"210\" fill=\"#c3d3df\" font-size=\"11\" text-anchor=\"middle\">90 %: 146–317 Mpc<\/text><text x=\"400.0\" y=\"236\" fill=\"#8ea6b8\" font-size=\"11\" text-anchor=\"middle\">0<\/text><text x=\"560.0\" y=\"236\" fill=\"#8ea6b8\" font-size=\"11\" text-anchor=\"middle\">300<\/text><text x=\"720.0\" y=\"236\" fill=\"#8ea6b8\" font-size=\"11\" text-anchor=\"end\">600 Mpc<\/text><\/svg>"]}, "steps": [{"img": "30_transients_2d", "title": "Paste the candidates", "do": ["In <b>Object membership & 3D distance<\/b> (right pane, bottom) paste one line per object: <code>ID, RA, Dec, Distance_Mpc<\/code>.", "Press <b>Analyze positions<\/b>."], "see": "Cand_A and Cand_B <b>INSIDE<\/b>, Cand_C <b>OUTSIDE<\/b> the GW 90 % region. They are also marked on the sky.", "note": "The lines used here: <code>Cand_A, 243.0422, 37.7407, 265<\/code> · <code>Cand_B, 100.1511, -59.5421, 540<\/code> · <code>Cand_C, 234.0133, 42.0013, 260<\/code>."}, {"img": "31_cand_a", "title": "Cand_A: inside in 2D and in 3D", "do": ["Click the row of Cand_A."], "see": "Along its direction the GW distance has a 90 % interval of 161.8–369.3 Mpc; its 265 Mpc (white line) is inside."}, {"img": "32_cand_b", "title": "Cand_B: inside in 2D, outside in 3D", "do": ["Click the row of Cand_B."], "see": "Its position is in the southern zone, but at 540 Mpc it is beyond the 90 % interval of its direction, 145.5–316.5 Mpc."}, {"img": "33_cand_c", "title": "Cand_C: outside in 2D", "do": ["Click the row of Cand_C."], "see": "MOC: OUTSIDE · GW 90 %. Its 260 Mpc would agree with the distance in its direction (196.9–328.2 Mpc), but the direction itself is outside the region."}, {"img": "34_against_box", "title": "Against any region", "do": ["In <b>Test against MOC<\/b> choose <b>Intersection 1<\/b>."], "see": "Against the GRB error box only Cand_A is inside."}]}, {"id": "samp", "title": "Send to Aladin Desktop, or save", "video": "08_send_to_aladin", "event": "any", "short": "SAMP buttons and FITS files.", "goal": "Take regions and plans out of the page.", "steps": [{"img": "35_samp", "title": "SAMP and FITS", "do": ["Start Aladin Desktop on your computer.", "Press <b>SAMP<\/b> next to a region."], "see": "The region opens in Aladin Desktop. In Chrome allow access to the local network when asked; Safari does not allow it: use the <b>FITS<\/b> buttons instead."}]}], "reference": [["Load an event from GraceDB", "GW sky map box → write the superevent → <b>Load from GraceDB<\/b>"], ["Open a map from my computer", "GW sky map box → <b>Choose file…<\/b>, or drop the file on the box"], ["Choose another map of the event", "Menu <b>Sky maps of this superevent<\/b> → <b>Load from GraceDB<\/b>"], ["Turn and zoom the sky", "Drag with the mouse; mouse wheel; <b>All sky<\/b> / <b>Center GW<\/b>"], ["Make a region at another level", "<b>Credible level<\/b> slider → <b>Create region<\/b>"], ["See how much a survey covers", "Right pane → <b>Survey overlap and GW probability<\/b>"], ["Draw a GRB circle or an IPN annulus", "<b>Draw MOC regions<\/b> → Circle or Ring → <b>Draw region<\/b>"], ["Make the error box", "Tick two regions → <b>Send intersection<\/b>"], ["Set my telescope field", "Right pane → <b>Telescope & Field of View<\/b>"], ["Tile a region automatically", "<b>GW Tiling<\/b> → MOC intersection → <b>Generate coverage<\/b>"], ["Place fields by hand", "<b>Manual pointing<\/b> → Use Aladin center → Preview FoV → Accept FoV; Best next; compass"], ["Save the plan", "Observation sequence → Export CSV / JSON; Create MOC → Export MOC FITS"], ["Find the galaxies of the event", "<b>GLADE+ galaxies<\/b> → <b>Query GLADE+ at VizieR<\/b>, or a catalogue file"], ["Check the catalogue completeness", "<b>Completeness curve<\/b>; click or drag on the bins"], ["Count bright galaxies in a field", "Click a field in the sequence → <b>Apparent B magnitude ≤<\/b>"], ["Test transients", "Right pane, bottom → paste → <b>Analyze positions<\/b>; click a row for the distance"], ["Send a region to Aladin Desktop", "<b>SAMP<\/b> button of the region"]], "tips": [["Your files stay with you", "Sky maps, catalogues and transient lists you open are read in your browser and never uploaded."], ["“No public alert” for an MS event", "Mock events have no public alert: the classification is not shown, everything else works."], ["Sky images missing?", "They come from the CDS. If they do not arrive, press <b>Retry sky images<\/b> under the sky: everything else keeps working."], ["The VizieR query takes long?", "A far event has a large volume and more candidates: wait, or press <b>Cancel<\/b> and try a lower volume level."], ["SAMP does nothing?", "Aladin Desktop must be running. In Chrome allow access to the local network; in Safari use the FITS buttons."], ["Numbers to trust", "Areas and probabilities are computed on the HEALPix cells of the map. GW Tiling is a greedy heuristic: no global optimum is claimed."]], "durations": {"00_full_tour": 632.37, "01_the_page": 38.4, "02_load_an_event": 76.27, "03_regions_and_surveys": 63.47, "04_grb_error_regions": 83.33, "05_tiling_an_intersection": 143.33, "06_galaxies": 126.07, "07_transients": 76.73, "08_send_to_aladin": 19.47}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const pages = [{ id: 'welcome', title: 'Welcome' }, ...D.chapters, { id: 'reference', title: 'Quick reference & tips' }];
+  const KEY = 'gwsky-tutorial-v2-done';
+  let done = new Set(); try { done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* storage not available */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) { /* storage not available */ } };
+  const el = (tag, attrs = {}, inner) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (inner !== undefined) e.innerHTML = inner; return e; };
+  const mmss = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  document.getElementById('open').href = D.site;
+  const nav = document.getElementById('nav'), main = document.getElementById('main'), zoom = document.getElementById('zoom');
+  zoom.addEventListener('click', () => zoom.classList.remove('on'));
+  const enlarge = (src, text) => { zoom.querySelector('img').src = src; zoom.querySelector('p').textContent = text || ''; zoom.classList.add('on'); };
+
+  function drawNav(current) {
+    nav.replaceChildren(); nav.appendChild(el('div', { class: 'label' }, 'Tutorial'));
+    pages.forEach((p, i) => {
+      if (i === pages.length - 1) nav.appendChild(el('hr'));
+      const b = el('button', { type: 'button' });
+      const n = el('span', { class: 'n' }, '<span>' + (i === 0 ? '★' : i === pages.length - 1 ? '?' : String(i)) + '</span>');
+      const t = el('span', { class: 't' }); t.textContent = p.title;
+      if (p.video) t.appendChild(el('small', {}, 'Video ' + mmss(D.durations[p.video]) + ' · ' + p.steps.length + (p.steps.length === 1 ? ' step' : ' steps')));
+      b.append(n, t);
+      if (i === current) { b.classList.add('on'); b.setAttribute('aria-current', 'page'); }
+      if (done.has(p.id)) b.classList.add('done');
+      b.addEventListener('click', () => go(i));
+      nav.appendChild(b);
+    });
+    const total = D.chapters.length, finished = D.chapters.filter(c => done.has(c.id)).length;
+    document.getElementById('progress').style.width = (100 * finished / total) + '%';
+    document.getElementById('count').textContent = finished + ' of ' + total + ' chapters done';
+  }
+
+  function player(name, left) {
+    const box = el('div');
+    const wrap = el('div', { class: 'player' });
+    const v = el('video', { controls: '', preload: 'metadata', playsinline: '', poster: 'video/' + name + '.jpg' });
+    v.appendChild(el('source', { src: 'video/' + name + '.mp4', type: 'video/mp4' }));
+    wrap.appendChild(v); box.appendChild(wrap);
+    box.appendChild(el('div', { class: 'vnote' }, '<span>' + left + '</span><span>' + mmss(D.durations[name]) + ' · silent, with captions</span>'));
+    return box;
+  }
+
+  function welcome() {
+    const W = D.welcome, f = document.createDocumentFragment();
+    const hero = el('section', { class: 'hero' });
+    hero.appendChild(el('div', { class: 'kicker' }, W.kicker));
+    hero.appendChild(el('h1', {}, W.title));
+    hero.appendChild(el('p', { class: 'lead' }, W.lead));
+    const row = el('div', { class: 'row' });
+    const start = el('button', { class: 'btn go', type: 'button' }, 'Start the tour →'); start.addEventListener('click', () => go(1));
+    const watch = el('button', { class: 'btn', type: 'button' }, '▶ Watch the whole video (' + mmss(D.durations['00_full_tour']) + ')');
+    watch.addEventListener('click', () => { const v = main.querySelector('video'); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); v.play().catch(() => {}); });
+    row.append(start, watch); hero.appendChild(row); f.appendChild(hero);
+    f.appendChild(player('00_full_tour', 'The whole tour. Then go through the chapters with GWsky open beside this tutorial.'));
+    const sec = el('section', { class: 'section' }); sec.appendChild(el('h3', {}, 'What you will learn'));
+    const grid = el('div', { class: 'grid' });
+    D.chapters.forEach((c, i) => {
+      const t = el('button', { class: 'tile' + (done.has(c.id) ? ' done' : ''), type: 'button' });
+      t.innerHTML = '<div class="no">' + String(i + 1).padStart(2, '0') + '</div><b></b><span></span><small>' + mmss(D.durations[c.video]) + '</small>';
+      t.querySelector('b').textContent = c.title; t.querySelector('span').innerHTML = c.short;
+      t.addEventListener('click', () => go(i + 1)); grid.appendChild(t);
+    });
+    sec.appendChild(grid); f.appendChild(sec);
+    const s2 = el('section', { class: 'section' }); s2.appendChild(el('h3', {}, 'Before you start'));
+    const two = el('div', { class: 'two' });
+    const list = (title, items) => { const b = el('div', { class: 'box' }); b.appendChild(el('h4', {}, title)); const ul = el('ul'); items.forEach(t => ul.appendChild(el('li', {}, t))); b.appendChild(ul); return b; };
+    two.append(list('What you need', W.need), list('The events used here', W.events)); s2.appendChild(two); f.appendChild(s2);
+    const s3 = el('section', { class: 'section' }); s3.appendChild(el('h3', {}, 'How this tutorial works'));
+    const how = el('div', { class: 'how' });
+    W.how.forEach(([t, d], i) => how.appendChild(el('div', {}, '<b><i>' + (i + 1) + '</i>' + t + '</b>' + d)));
+    s3.appendChild(how); f.appendChild(s3);
+    return f;
+  }
+
+  function chapter(ch, number) {
+    const f = document.createDocumentFragment();
+    f.appendChild(el('div', { class: 'kicker' }, 'Chapter ' + number + ' of ' + D.chapters.length));
+    f.appendChild(el('h2', {}, ch.title));
+    f.appendChild(el('p', { class: 'lead' }, ch.goal));
+    const chips = el('div', { class: 'chips' });
+    chips.appendChild(el('span', { class: 'chip' }, '<i>▶</i> ' + mmss(D.durations[ch.video])));
+    chips.appendChild(el('span', { class: 'chip' }, '<i>●</i> ' + ch.steps.length + (ch.steps.length === 1 ? ' step' : ' steps')));
+    if (ch.event) chips.appendChild(el('span', { class: 'chip' }, '<i>◎</i> ' + ch.event));
+    f.appendChild(chips);
+    f.appendChild(player(ch.video, 'Watch first, then do the steps on the real page.'));
+    if (ch.concept) {
+      const c = el('aside', { class: 'concept' });
+      c.appendChild(el('div', { class: 'ic' }, ch.concept.icon || 'i'));
+      const body = el('div'); body.appendChild(el('h4', {}, ch.concept.title));
+      ch.concept.text.forEach(t => body.appendChild(el('p', {}, t)));
+      if (ch.concept.svg) body.insertAdjacentHTML('beforeend', ch.concept.svg);
+      c.appendChild(body); f.appendChild(c);
+    }
+    const steps = el('div', { class: 'steps' });
+    ch.steps.forEach((s, i) => {
+      const st = el('section', { class: 'step', 'aria-label': s.title });
+      st.appendChild(el('div', { class: 'dot' }, String(i + 1)));
+      const body = el('div', { class: 'body' });
+      const fig = el('figure'); const b = el('button', { type: 'button', 'aria-label': 'Enlarge: ' + s.title });
+      const img = el('img', { src: 'images/' + s.img + '.png', alt: s.title, loading: 'lazy' }); b.appendChild(img);
+      b.addEventListener('click', () => enlarge(img.src, s.title)); fig.appendChild(b);
+      fig.appendChild(el('figcaption', {}, 'Click to enlarge'));
+      const text = el('div');
+      text.appendChild(el('h4', {}, s.title));
+      text.appendChild(el('div', { class: 'k' }, 'Do'));
+      const ol = el('ol'); s.do.forEach(t => ol.appendChild(el('li', {}, t))); text.appendChild(ol);
+      text.appendChild(el('div', { class: 'k' }, 'You should see'));
+      text.appendChild(el('div', { class: 'see' }, s.see));
+      if (s.note) text.appendChild(el('div', { class: 'note' }, s.note));
+      body.append(fig, text); st.appendChild(body); steps.appendChild(st);
+    });
+    f.appendChild(steps);
+    return f;
+  }
+
+  function reference() {
+    const f = document.createDocumentFragment();
+    f.appendChild(el('div', { class: 'kicker' }, 'At a glance'));
+    f.appendChild(el('h2', {}, 'Quick reference & tips'));
+    f.appendChild(el('p', { class: 'lead' }, 'Where to find things, and what to do when something does not work.'));
+    const sec = el('section', { class: 'section' });
+    const t = el('table'); t.appendChild(el('tr', {}, '<th>I want to…</th><th>Where</th>'));
+    D.reference.forEach(([a, b]) => { const r = el('tr'); r.appendChild(el('td', {}, a)); r.appendChild(el('td', {}, b)); t.appendChild(r); });
+    sec.appendChild(t); f.appendChild(sec);
+    const s2 = el('section', { class: 'section' }); s2.appendChild(el('h3', {}, 'Tips'));
+    const grid = el('div', { class: 'two' });
+    D.tips.forEach(([a, b]) => { const c = el('div', { class: 'box' }); c.appendChild(el('h4', {}, a)); c.appendChild(el('p', { style: 'margin:0;color:var(--soft)' }, b)); grid.appendChild(c); });
+    s2.appendChild(grid); f.appendChild(s2);
+    return f;
+  }
+
+  function go(i, push = true) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    document.querySelectorAll('video').forEach(v => v.pause());
+    const p = pages[i];
+    main.replaceChildren(i === 0 ? welcome() : i === pages.length - 1 ? reference() : chapter(p, i));
+    const foot = el('div', { class: 'foot' });
+    const prev = el('button', { class: 'pn', type: 'button' }); prev.innerHTML = '<small>← Previous</small><b></b>';
+    if (i === 0) prev.hidden = true; else { prev.querySelector('b').textContent = pages[i - 1].title; prev.addEventListener('click', () => go(i - 1)); }
+    foot.appendChild(prev);
+    if (i > 0 && i < pages.length - 1) {
+      const lab = el('label', { class: 'done' }); const cb = el('input', { type: 'checkbox' }); cb.checked = done.has(p.id);
+      cb.addEventListener('change', () => { if (cb.checked) done.add(p.id); else done.delete(p.id); save(); drawNav(i); });
+      lab.append(cb, document.createTextNode('I did this chapter')); foot.appendChild(lab);
+    } else foot.appendChild(el('span'));
+    const next = el('button', { class: 'pn next main', type: 'button' }); next.innerHTML = '<small>' + (i === 0 ? 'Start' : 'Next') + ' →</small><b></b>';
+    if (i === pages.length - 1) next.hidden = true; else {
+      next.querySelector('b').textContent = pages[i + 1].title;
+      next.addEventListener('click', () => { if (i > 0 && i < pages.length - 1) { done.add(p.id); save(); } go(i + 1); });
+    }
+    foot.appendChild(next);
+    main.appendChild(foot);
+    main.appendChild(el('p', { class: 'keys' }, '<kbd>←</kbd> <kbd>→</kbd> change chapter · click an image to enlarge it · <kbd>Esc</kbd> closes it'));
+    const credits = el('p', { class: 'credits' }); credits.innerHTML = '<b>GWsky · GRAWITA</b> — '; credits.appendChild(document.createTextNode(D.credits)); main.appendChild(credits);
+    drawNav(i);
+    if (push && location.hash !== '#' + p.id) history.pushState(null, '', '#' + p.id);
+    window.scrollTo({ top: 0, behavior: 'instant' }); main.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { zoom.classList.remove('on'); return; }
+    if (e.target.closest && e.target.closest('video, input, textarea, select')) return;
+    const i = pages.findIndex(p => '#' + p.id === location.hash);
+    if (e.key === 'ArrowRight') go((i < 0 ? 0 : i) + 1);
+    if (e.key === 'ArrowLeft') go((i < 0 ? 0 : i) - 1);
+  });
+  const fromHash = () => { const i = pages.findIndex(p => '#' + p.id === location.hash); return i < 0 ? 0 : i; };
+  window.addEventListener('hashchange', () => go(fromHash(), false));
+  go(fromHash(), false);
+})();
+</script>
+</body>
+</html>
